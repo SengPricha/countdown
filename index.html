@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Countdown Timer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bokor&family=Koulen&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- កំណត់ Font ទាំងពីរទៅក្នុង Class របស់ Tailwind -->
+    <style>
+      .font-koulen {
+        font-family: "Koulen", sans-serif;
+      }
+      .font-bokor {
+        font-family: "Bokor", sans-serif;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-gradient-to-br from-gray-900 via-purple-950 to-slate-900 min-h-screen flex flex-col items-center justify-center text-white font-sans p-4"
+  >
+    <audio id="welcome-sound" src="sound.mp3" preload="auto" autoplay loop></audio>
+    <div
+      class="text-center max-w-xl w-full bg-white/10 backdrop-blur-md p-8 rounded-2xl shadow-2xl border border-white/20"
+    >
+      <h1
+        class="text-2xl md:text-3xl font-koulen font-bold mb-2 tracking-wide uppercase bg-gradient-to-r from-pink-500 to-violet-400 bg-clip-text text-transparent"
+      >
+        ការរាប់ថយក្រោយ
+      </h1>
+      <p class="text-gray-300 text-sm md:text-xl mb-8 font-bokor">
+        ថ្ងៃប្រឡងមធ្យមសិក្សាទុតិយភូមិ(បាក់ឌុប)
+      </p>
+      <p class="text-gray-300 text-sm md:text-xl mb-8 font-bokor">
+        ថ្ងៃទី១០ សីហា ២០២៦
+      </p>
+
+      <div class="grid grid-cols-4 gap-2 md:gap-4 text-center">
+        <div class="bg-black/40 p-3 md:p-4 rounded-xl border border-white/5">
+          <span
+            id="days"
+            class="block text-3xl md:text-5xl font-black text-pink-500 tracking-tight"
+            >00</span
+          >
+          <span
+            class="text-xs uppercase tracking-wider text-gray-400 font-bokor"
+            >ថ្ងៃ</span
+          >
+        </div>
+        <div class="bg-black/40 p-3 md:p-4 rounded-xl border border-white/5">
+          <span
+            id="hours"
+            class="block text-3xl md:text-5xl font-black text-purple-400 tracking-tight"
+            >00</span
+          >
+          <span
+            class="text-xs uppercase tracking-wider text-gray-400 font-bokor"
+            >ម៉ោង</span
+          >
+        </div>
+        <div class="bg-black/40 p-3 md:p-4 rounded-xl border border-white/5">
+          <span
+            id="minutes"
+            class="block text-3xl md:text-5xl font-black text-indigo-400 tracking-tight"
+            >00</span
+          >
+          <span
+            class="text-xs uppercase tracking-wider text-gray-400 font-bokor"
+            >នាទី</span
+          >
+        </div>
+        <div class="bg-black/40 p-3 md:p-4 rounded-xl border border-white/5">
+          <span
+            id="seconds"
+            class="block text-3xl md:text-5xl font-black text-cyan-400 tracking-tight"
+            >00</span
+          >
+          <span
+            class="text-xs uppercase tracking-wider text-gray-400 font-bokor"
+            >វិនាទី</span
+          >
+        </div>
+      </div>
+
+      <div
+        id="expired-message"
+        class="hidden text-xl font-bold text-emerald-400 mt-6 animate-pulse"
+      >
+        🎉 ពេលវេលាបានមកដល់ហើយ! 🎉
+      </div>
+    </div>
+
+    <script>
+      // កំណត់ថ្ងៃខែឆ្នាំ និងម៉ោងគោលដៅ (១០ សីហា ២០២៦ ម៉ោង ០៧:០០:០០)
+      const targetDate = new Date("August 10, 2026 07:00:00").getTime();
+
+      // ធ្វើបច្ចុប្បន្នភាពរៀងរាល់ ១ វិនាទី (1000ms)
+      const countdownInterval = setInterval(function () {
+        // យកម៉ោងបច្ចុប្បន្ន
+        const now = new Date().getTime();
+
+        // គណនារយៈពេលដែលនៅសល់
+        const distance = targetDate - now;
+
+        // គណនា ថ្ងៃ, ម៉ោង, នាទី និងវិនាទី
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor(
+          (distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
+        );
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        // បង្ហាញលទ្ធផលទៅលើ UI (ថែមលេខ 0 ពីមុខបើលេខតូចជាង 10)
+        document.getElementById("days").innerText =
+          days < 10 ? "0" + days : days;
+        document.getElementById("hours").innerText =
+          hours < 10 ? "0" + hours : hours;
+        document.getElementById("minutes").innerText =
+          minutes < 10 ? "0" + minutes : minutes;
+        document.getElementById("seconds").innerText =
+          seconds < 10 ? "0" + seconds : seconds;
+
+        // បើសិនជាដើរដល់កំណត់ (ចោល ឬហួសពេល)
+        if (distance < 0) {
+          clearInterval(countdownInterval);
+          document.getElementById("days").innerText = "00";
+          document.getElementById("hours").innerText = "00";
+          document.getElementById("minutes").innerText = "00";
+          document.getElementById("seconds").innerText = "00";
+
+          // បង្ហាញសារផ្ដាច់ព្រ័ត្រ
+          document.getElementById("expired-message").classList.remove("hidden");
+        }
+      }, 1000);
+
+      window.addEventListener(
+        "click",
+        function () {
+          // ពិនិត្យមើលថាតើធ្លាប់បានចាក់សំឡេងនេះហើយឬនៅ (លឺតែម្តងគត់)
+          if (!localStorage.getItem("soundPlayed")) {
+            const audio = document.getElementById("welcome-sound");
+
+            audio
+              .play()
+              .then(() => {
+                // បើចាក់ជោគជ័យ កត់ត្រាទុកក្នុង Browser ដើម្បីកុំឱ្យលឺទៀតពេល Refresh
+                localStorage.setItem("soundPlayed", "true");
+              })
+              .catch((error) => {
+                console.log(
+                  "ការចាក់សំឡេងមានបញ្ហា ឬត្រូវបានទប់ស្កាត់ដោយ Browser:",
+                  error,
+                );
+              });
+          }
+        },
+        { once: true },
+      ); // { once: true } មានន័យថា click តែម្តងដំបូងគេគឺដំណើរការកូដនេះភ្លាម
+    </script>
+  </body>
+</html>
